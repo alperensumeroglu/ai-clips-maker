@@ -60,5 +60,9 @@ setup(
             "pytest",
             "twine",
         ],
+        # Optional: Pegasus highlight ranking (PegasusHighlightRanker).
+        "twelvelabs": [
+            "twelvelabs>=1.2.8",
+        ],
     },
 )
