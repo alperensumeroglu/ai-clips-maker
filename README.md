@@ -1,14 +1,16 @@
-# 🎬 ai-clips-maker  
-> **Created by Alperen Sümeroğlu** — An AI-native video engine that turns long-form content into short, viral-ready clips with surgical precision.  
+# AI Clips Maker
 
-`ai-clips-maker` is a smart, modular Python tool built for **creators, educators, and developers**. It transcribes speech, detects speakers, analyzes scenes, and crops around the key moments — creating **ready-to-share vertical clips** for TikTok, Reels, and Shorts with zero manual editing.
+A Python project exploring how to find excerpts in long recordings and frame them as short clips. The video-processing foundation is adapted from [ClipsAI](https://github.com/ClipsAI/clipsai). This repository preserves the upstream [MIT license and copyright notice](LICENSE-ClipsAI).
 
----
+## Provenance and project work
+
+- **Upstream foundation.** This project incorporates ClipsAI code for media handling, transcription, diarization, and speaker-aware reframing. The resizer originated in ClipsAI.
+- **What this repository documents.** The project includes a renamed and adapted transcript-segmentation area. The accompanying [portfolio report](https://www.alperensumeroglu.com/projects/ai-clips-maker/) documents controlled tests for crop geometry and scene timing, including a crop that extended past the right edge of the source frame.
+- **What changed here.** The crop calculation now uses the source frame dimensions to keep the result within all four boundaries. The regression check runs without downloading models.
 
 ## 📚 Contents  
 - [📦 Features](#-features)  
-- [🛠 Installation](#-installation)  
-- [🚀 Quickstart](#-quickstart)  
+- [Verification and runtime status](#verification-and-runtime-status)
 - [🔍 How It Works](#-how-it-works)  
 - [⚙️ Tech Stack](#-tech-stack)  
 - [🎯 Use Cases](#-use-cases)  
@@ -31,49 +33,15 @@
 
 ---
 
-## 🛠 Installation  
+## Verification and runtime status
 
-```bash
-# Install main package
-pip install ai-clips-maker
+Run the offline geometry regression check from the repository root with Python 3.10 or later.
 
-# Install WhisperX from source
-pip install git+https://github.com/m-bain/whisperx.git
-
-# Install dependencies
-# macOS
-brew install libmagic ffmpeg
-
-# Ubuntu/Debian
-sudo apt install libmagic1 ffmpeg
+```sh
+python3 scripts/check_crop_bounds.py
 ```
 
----
-
-## 🚀 Quickstart  
-
-```python
-from ai_clips_maker import Transcriber, ClipFinder, resize
-
-# Step 1: Transcription
-transcriber = Transcriber()
-transcription = transcriber.transcribe(audio_file_path="/path/to/video.mp4")
-
-# Step 2: Clip detection
-clip_finder = ClipFinder()
-clips = clip_finder.find_clips(transcription=transcription)
-print(clips[0].start_time, clips[0].end_time)
-
-# Step 3: Cropping & resizing
-crops = resize(
-    video_file_path="/path/to/video.mp4",
-    pyannote_auth_token="your_huggingface_token",
-    aspect_ratio=(9, 16)
-)
-print(crops.segments)
-```
-
----
+This check loads only the crop helper and rectangle class. It does not run inference or render a video. The current source tree still has a package-directory mismatch and outdated imports in its public API. End-to-end installation and model execution have not been verified in this revision.
 
 ## 🔍 How It Works  
 1. 🎧 Extracts audio from video  
@@ -200,5 +168,4 @@ A behind-the-scenes look at real-world experiences, global insights, and hands-o
 
 ## 📄 License  
 
-MIT License — Free for commercial and personal use.  
-© 2024 Alperen Sümeroğlu
+See [LICENSE](LICENSE) for the project license and [LICENSE-ClipsAI](LICENSE-ClipsAI) for the original upstream MIT notice.

@@ -1,3 +1,4 @@
+# Adapted from ClipsAI (Copyright (c) 2023 Clips AI, Inc.). See LICENSE-ClipsAI.
 """
 Resizing/cropping a media file to a different aspect ratio
 
@@ -750,7 +751,11 @@ class Resizer:
             del segment["first_face_sec"]
 
             # add crop coordinates to segment
-            crop = self._calc_crop(roi, resize_width, resize_height)
+            crop = self._calc_crop(
+                roi, resize_width, resize_height,
+                frame_width=video_file.get_width_pixels(),
+                frame_height=video_file.get_height_pixels(),
+            )
             segment["x"] = int(crop.x)
             segment["y"] = int(crop.y)
         logging.debug("Calculated ROI for {} segments.".format(len(segments)))
@@ -940,9 +945,12 @@ class Resizer:
         roi: Rect,
         resize_width: int,
         resize_height: int,
+        *,
+        frame_width: int,
+        frame_height: int,
     ) -> Rect:
         """
-        Calculate the crop given the ROI location.
+        Calculate a crop centered on the ROI and bounded by the source frame.
 
         Parameters
         ----------
@@ -954,11 +962,14 @@ class Resizer:
         Rect
             The crop rectangle.
         """
+        if not (0 < resize_width <= frame_width and 0 < resize_height <= frame_height):
+            raise ValueError("Crop dimensions must fit within the source frame.")
+
         roi_x_center = roi.x + roi.width // 2
         roi_y_center = roi.y + roi.height // 2
         crop = Rect(
-            x=max(roi_x_center - (resize_width // 2), 0),
-            y=max(roi_y_center - (resize_height // 2), 0),
+            x=min(max(roi_x_center - resize_width // 2, 0), frame_width - resize_width),
+            y=min(max(roi_y_center - resize_height // 2, 0), frame_height - resize_height),
             width=resize_width,
             height=resize_height,
         )
