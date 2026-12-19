@@ -43,6 +43,43 @@ python3 scripts/check_crop_bounds.py
 
 This check loads only the crop helper and rectangle class. It does not run inference or render a video. The current source tree still has a package-directory mismatch and outdated imports in its public API. End-to-end installation and model execution have not been verified in this revision.
 
+## 🎯 Optional: Pegasus Highlight Ranking (TwelveLabs)
+
+`ClipFinder` proposes candidate clips from the **transcript** — it reasons over
+text, not pixels. If you want to pick the clips most likely to go viral, you can
+add an opt-in second pass that actually *watches* the video using
+[TwelveLabs](https://twelvelabs.io) **Pegasus** video-understanding model and
+ranks the candidates by viral potential.
+
+This is fully optional and changes nothing about the default pipeline.
+
+```bash
+pip install ai-clips-maker[twelvelabs]
+export TWELVELABS_API_KEY="your_key"   # free tier at https://twelvelabs.io
+```
+
+```python
+from ai_clips_maker import ClipFinder, PegasusHighlightRanker
+
+clips = ClipFinder().find_clips(transcription=transcription)
+
+# Pegasus watches each candidate window and scores it 0–100.
+ranker = PegasusHighlightRanker()  # reads TWELVELABS_API_KEY from the env
+ranked = ranker.rank_clips(
+    clips,
+    video_url="https://your-host.com/video.mp4",  # publicly reachable URL
+    top_k=5,
+)
+
+for clip, score in ranked:
+    print(score, clip.begin_sec, clip.finish_sec)
+```
+
+> Get a free API key at [twelvelabs.io](https://twelvelabs.io) — there's a
+> generous free tier.
+
+---
+
 ## 🔍 How It Works  
 1. 🎧 Extracts audio from video  
 2. ✍️ Transcribes speech using WhisperX  
@@ -65,6 +102,7 @@ This check loads only the crop helper and rectangle class. It does not run infer
 | Data Handling     | [NumPy](https://numpy.org/), [Pandas](https://pandas.pydata.org/) | Transcription & clip structuring              |
 | Media Utilities   | [ffmpeg](https://ffmpeg.org/), [libmagic](https://linux.die.net/man/3/libmagic) | Media decoding + type detection      |
 | Testing Framework | [pytest](https://docs.pytest.org/)              | End-to-end and unit testing support                     |
+| Highlight Ranking *(optional)* | [TwelveLabs Pegasus](https://twelvelabs.io) | Video-aware viral scoring of candidate clips            |
 
 > All tools were selected for speed, flexibility, and production-grade stability.
 
